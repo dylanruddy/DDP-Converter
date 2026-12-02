@@ -63,3 +63,16 @@ def test_export(tmp_path):
         assert first[0] == hashlib.md5(f.read()).hexdigest()
     with pytest.raises(FileExistsError):
         ddp.export_ddp(DiscMeta("My Album!", "Art", "CAT1"), [t1, t2], str(tmp_path))
+
+
+def test_reader_verifies_export(tmp_path):
+    from ddp_converter.reader import read_ddp
+    t = Track(make_wav(tmp_path / "1.wav"), 0, "One", "Art", "USABC1234567")
+    t.frames = probe(t.path).frames
+    out = ddp.export_ddp(DiscMeta("Alb", "Art", "CAT1"), [t], str(tmp_path))
+    info = read_ddp(out)
+    assert info.ok, [m for ok, m in info.checks if not ok]
+    assert info.tracks[0].start == 150 and info.tracks[0].length == t.frames
+    with open(os.path.join(out, "IMAGE.DAT"), "ab") as f:
+        f.write(b"x")
+    assert not read_ddp(out).ok

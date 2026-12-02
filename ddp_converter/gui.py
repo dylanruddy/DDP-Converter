@@ -97,6 +97,9 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.status)
         layout.addWidget(self.progress)
         layout.addWidget(self.export_btn)
+        self.verify_btn = QPushButton("Verify / Play DDP...")
+        self.verify_btn.clicked.connect(self.open_player)
+        layout.addWidget(self.verify_btn)
         self.refresh_status()
 
     # ---- drag & drop / import
@@ -233,10 +236,18 @@ class MainWindow(QMainWindow):
         self.progress.setVisible(False)
         self.refresh_status()
 
+    def open_player(self, folder=None):
+        from .player import PlayerWindow
+        self.player = PlayerWindow(folder if isinstance(folder, str) else None)
+        self.player.show()
+        if not isinstance(folder, str):
+            self.player.choose()
+
     def on_done(self, out):
         self._finish()
         self.status.setText(f"Exported to {out}")
         ddp.open_folder(out)
+        self.open_player(out)
 
     def on_failed(self, msg):
         self._finish()

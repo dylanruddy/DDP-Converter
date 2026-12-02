@@ -21,3 +21,10 @@ python -m pytest             # tests
 Note: the DDP 2.00 spec is not public. Record layouts are documented in
 `ddp_converter/ddp.py`; verify the output with your pressing plant's DDP checker
 (sample byte order is the `AUDIO_BYTE_ORDER` constant) before mastering for release.
+
+## Player / verifier
+
+`python -m ddp_converter.player [path/to/Album_DDP]` (or the "Verify / Play DDP..." button, which also opens
+automatically after an export). It re-reads the files independently of the exporter, shows PASS/FAIL checks
+(file sizes, DDPMS/PQDESCR consistency, lead-out, ISRCs, cue sheet times, MD5s), lists tracks with start/length/pre-gap,
+and plays `IMAGE.DAT` with seek and track skip. Double-click a track to play it from its index 01.
