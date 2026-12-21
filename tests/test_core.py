@@ -38,14 +38,14 @@ def test_validation():
     assert any("ISRC" in e for e in errs)
     assert any("pre-gap" in e for e in errs)
     good = DiscMeta("Alb", "Art", "CAT1", "123456789012")
-    t = Track("x", 10, "T", "A", "USABC1234567")
+    t = Track("x", 10, "T", "A", "USABC1234567", pause_frames=150)
     assert validate_all(good, [t]) == []
     t.title = "caf\u00e9"
     assert any("ASCII" in e for e in validate_all(good, [t]))
 
 
 def test_export(tmp_path):
-    t1 = Track(make_wav(tmp_path / "1.wav"), 0, "One", "Art", "USABC1234567")
+    t1 = Track(make_wav(tmp_path / "1.wav"), 0, "One", "Art", "USABC1234567", pause_frames=150)
     t2 = Track(make_wav(tmp_path / "2.wav", sr=44100, subtype="PCM_16", channels=2),
                0, "Two", "Art", "USABC1234568", pause_frames=75)
     for t in (t1, t2):
@@ -67,11 +67,12 @@ def test_export(tmp_path):
 
 def test_reader_verifies_export(tmp_path):
     from ddp_converter.reader import read_ddp
-    t = Track(make_wav(tmp_path / "1.wav"), 0, "One", "Art", "USABC1234567")
+    t = Track(make_wav(tmp_path / "1.wav"), 0, "One", "Art", "USABC1234567", pause_frames=150)
     t.frames = probe(t.path).frames
     out = ddp.export_ddp(DiscMeta("Alb", "Art", "CAT1"), [t], str(tmp_path))
     info = read_ddp(out)
     assert info.ok, [m for ok, m in info.checks if not ok]
+    assert info.title == "Alb" and info.tracks[0].title == "One" and info.tracks[0].artist == "Art"
     assert info.tracks[0].start == 150 and info.tracks[0].length == t.frames
     with open(os.path.join(out, "IMAGE.DAT"), "ab") as f:
         f.write(b"x")

@@ -48,8 +48,8 @@ class PlayerWindow(QMainWindow):
         self.checks = QListWidget()
         lay.addWidget(self.checks, 2)
 
-        self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(["Trk", "Start", "Length", "Pre-gap", "ISRC"])
+        self.table = QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Trk", "Title", "Artist", "Start", "Length", "Pre-gap", "ISRC"])
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -94,7 +94,7 @@ class PlayerWindow(QMainWindow):
                             + ("ALL CHECKS PASSED" if not bad else f"{bad} CHECK(S) FAILED"))
         self.table.setRowCount(len(info.tracks))
         for r, t in enumerate(info.tracks):
-            for c, v in enumerate([f"{t.number:02d}", msf(t.start), msf(t.length),
+            for c, v in enumerate([f"{t.number:02d}", t.title, t.artist, msf(t.start), msf(t.length),
                                    msf(t.start - t.pregap_start), t.isrc]):
                 self.table.setItem(r, c, QTableWidgetItem(v))
         import os

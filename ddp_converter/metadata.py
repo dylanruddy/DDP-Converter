@@ -33,7 +33,7 @@ class Track:
     title: str = ""
     artist: str = ""
     isrc: str = ""
-    pause_frames: int = DEFAULT_PAUSE_FRAMES
+    pause_frames: int = 0
 
 
 def _text_errors(label: str, value: str, required: bool, max_len: int) -> List[str]:

@@ -13,7 +13,7 @@ python -m pytest             # tests
    copied bit-exact) and each track is padded to whole 75-fps frames (588 samples).
    Runtime over 80 min shows a warning.
 2. Fill disc metadata (title, artist, catalog ID required; UPC/EAN optional 12/13 digits)
-   and per-track title, artist, 12-char ISRC and pause (seconds; Track 1 >= 2 s, default 2 s).
+   and per-track title, artist, 12-char ISRC and pause (seconds; Track 1 is always >= 2 s and defaults to 2 s, other tracks default to 0 s).
    Text must be ASCII; Export stays disabled until everything validates.
 3. Export writes `[Album_Title]_DDP/` with `IMAGE.DAT`, `DDPID`, `DDPMS`, `PQDESCR`,
    `PQ_Tracklist.txt`, `checksum.md5`, then opens the folder.

@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 from . import ddp
 from .audio import FPS, MAX_MINUTES, AudioError, probe
 from .metadata import (
-    DEFAULT_PAUSE_FRAMES, DiscMeta, Track, exceeds_limit, total_frames,
+    DEFAULT_PAUSE_FRAMES, MIN_FIRST_PAUSE_FRAMES, DiscMeta, Track, exceeds_limit, total_frames,
     validate_all,
 )
 
@@ -132,8 +132,20 @@ class MainWindow(QMainWindow):
         if errors:
             QMessageBox.warning(self, "Import problems", "\n".join(errors))
 
+    def normalize_pauses(self):
+        # The 2 s pre-gap belongs to track 1; a track that stops being first goes back to 0.
+        first = self.tracks[0] if self.tracks else None
+        prev = getattr(self, "_first_track", None)
+        if prev is not None and prev is not first and prev in self.tracks \
+                and prev.pause_frames == DEFAULT_PAUSE_FRAMES:
+            prev.pause_frames = 0
+        if first is not None and first.pause_frames < MIN_FIRST_PAUSE_FRAMES:
+            first.pause_frames = DEFAULT_PAUSE_FRAMES
+        self._first_track = first
+
     # ---- table
     def rebuild_table(self, select=None):
+        self.normalize_pauses()
         self._updating = True
         self.table.setRowCount(len(self.tracks))
         for r, t in enumerate(self.tracks):
